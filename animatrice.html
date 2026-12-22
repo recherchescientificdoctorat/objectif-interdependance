@@ -357,9 +357,9 @@ const fmtCode=c=>c.slice(0,3)+' '+c.slice(3);
 function stopClock(){clearInterval(interval);if(clockOn){clockOn=false;pushClock()}}
 function clockObj(){return clockOn?{e:Math.round(Date.now()+off+seconds*1000),p:paused,l:Math.max(0,Math.min(3600,seconds))}:null}
 function pushClock(){if(!live)return;const c=clockObj(),code=live.code;enqueue(()=>c?api(`hz/${code}/pub/c`,'PUT',c):api(`hz/${code}/pub/c`,'DELETE'))}
-function saveState(){return {n,teams,q,logs,commitments,answers,links,speakers,ph,pubExtra,lastBefore,evRes,imported:[...importedEng],customNames,phase,seconds}}
-function restore(s){({n,teams,q,logs,commitments,answers,links,speakers,ph,pubExtra,lastBefore,evRes,customNames,phase}=s);importedEng=new Set(s.imported||[]);seconds=s.seconds||0}
-function pubData(extra){return Object.assign({t:teams.map(t=>({n:t.name,p:t.pos,b:t.b,k:t.token,c:t.correct}))},extra||{})}
+function saveState(){return {layout,n,teams,q,logs,commitments,answers,links,speakers,ph,pubExtra,lastBefore,evRes,imported:[...importedEng],customNames,phase,seconds}}
+function restore(s){({n,teams,q,logs,commitments,answers,links,speakers,ph,pubExtra,lastBefore,evRes,customNames,phase}=s);importedEng=new Set(s.imported||[]);seconds=s.seconds||0;if(s.layout)applyLayout(s.layout)}
+function pubData(extra){return Object.assign({t:teams.map(t=>({n:t.name,p:t.pos,b:t.b,k:t.token,c:t.correct})),so:layout&&layout.o,sa:layout&&layout.a},extra||{})}
 function pushPub(p,extra){if(!live)return;ph=p;pubExtra=extra||{};const code=live.code;
  const body={pub:{ph:p,q:String(Math.max(0,Math.min(q,7))),d:JSON.stringify(pubData(extra)),at:SV},st:JSON.stringify(saveState())};
  const c=clockObj();if(c)body.pub.c=c;
@@ -475,7 +475,7 @@ reveal=function(){_reveal();if(live)pushPub('reveal',{a:answers.map(a=>a&&a.a>=0
 const _eventIntro=eventIntro;
 eventIntro=function(){_eventIntro();if(live)pushPub('event',{k:Math.floor(q/2)})};
 const _finalResults=finalResults;
-finalResults=function(){_finalResults();if(live)pushPub('results')};
+finalResults=function(){_finalResults();decorateResults();setTimeout(confetti,1300);if(live)pushPub('results')};
 
 /* --- Manche 3 : cartes engagement envoyées depuis les téléphones --- */
 const _engage=engage;
@@ -495,6 +495,22 @@ const _debrief=debrief;
 debrief=function(){_debrief();if(live)pushPub('debrief')};
 
 function pillars(){modal(`<h2>🏛 Les 7 piliers du leadership sécurité</h2><div style="display:grid;gap:8px">${P.map((p,i)=>`<div class="tile"><b class="gold">P${i+1}</b> ${icons[i]} ${p}</div>`).join('')}</div>`)}
+/* --- Situations et réponses mélangées à chaque partie (tous les principes balayés, aléas respectés) --- */
+const Q0=Q.map(x=>x.slice());let layout=null;
+function makeLayout(){let o;do{o=[0,...shuffle([1,2,3,4,5,6,7])]}while(!(o.indexOf(2)<4&&o.indexOf(4)<6));return {o,a:o.map(()=>shuffle([0,1,2]))}}
+function applyLayout(L){layout=L;L.o.forEach((k,i)=>{const b=Q0[k],p=L.a[i];Q[i]=[b[0],b[1],p.map(j=>b[2][j]),b[3],p.map(j=>b[4][j]),b[5],b[6],b[7]]})}
+const _start=start;start=function(){applyLayout(makeLayout());_start()};
+function coverageHtml(upto){const done=new Set(Q.slice(0,upto+1).map(x=>x[3]));
+ return `<div class="card"><div class="between"><h3>🧭 Principes balayés</h3><strong class="gold">${done.size} / 7</strong></div><div class="row">${P.map((p,i)=>`<span class="pill" title="${p}" style="${done.has(i+1)?'background:#123f38;border:1px solid #48dfb6;color:#bff7e6':'opacity:.45'}">${done.has(i+1)?'✓':'○'} P${i+1} ${icons[i]}</span>`).join('')}</div></div>`}
+const _renderScore=renderScore;renderScore=function(){_renderScore();const c=[...app.querySelectorAll('.card')].find(e=>e.textContent.includes('Message clé'));if(c)c.insertAdjacentHTML('afterend',coverageHtml(q))};
+/* --- Trophée et podium de fin de partie --- */
+const TROPHY=`<svg class="trophy" viewBox="0 0 120 124" role="img" aria-label="Trophée"><defs><linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#fbbf24"/><stop offset="1" stop-color="#b47b12"/></linearGradient></defs><path d="M31 18H15c0 19 8 29 21 31M89 18h16c0 19-8 29-21 31" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/><path d="M30 8h60v28c0 21-13 37-30 37S30 57 30 36z" fill="url(#gold)"/><rect x="53" y="71" width="14" height="19" fill="url(#gold)"/><rect x="36" y="90" width="48" height="10" rx="3" fill="url(#gold)"/><rect x="28" y="100" width="64" height="18" rx="4" fill="#7a4f0c"/><path d="M60 22l4.6 9.3 10.2 1.5-7.4 7.2 1.8 10.2-9.2-4.8-9.2 4.8 1.8-10.2-7.4-7.2 10.2-1.5z" fill="#fff8dc"/></svg>`;
+document.head.insertAdjacentHTML('beforeend','<style>.trophy{width:160px;display:block;margin:0 auto;animation:pop .9s cubic-bezier(.2,1.6,.4,1) both,glow 2.6s ease-in-out .9s infinite}@keyframes pop{from{transform:scale(.2) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}@keyframes glow{0%,100%{filter:drop-shadow(0 0 14px #fbbf2455)}50%{filter:drop-shadow(0 0 34px #fbbf24bb);transform:translateY(-5px)}}.winner{font-size:clamp(32px,6vw,62px);margin:6px 0 8px;line-height:1.1}.podium{display:flex;justify-content:center;align-items:flex-end;gap:12px;margin:22px auto 4px;max-width:620px}.step{flex:1;background:linear-gradient(180deg,var(--c),#0c2134);border-radius:14px 14px 4px 4px;padding:10px 8px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;color:#fff;min-width:0}.step .medal{font-size:30px}.step strong{overflow-wrap:anywhere;font-size:15px}.step span{font-size:12px;opacity:.85}</style>');
+function decorateResults(){const top=app.querySelector('.card.center');if(!top||!teams.length)return;
+ const rank=[...teams].sort((a,b)=>b.pos-a.pos||b.b.length-a.b.length),w=rank.filter(t=>t.pos===rank[0].pos&&t.b.length===rank[0].b.length),med=t=>rank.findIndex(r=>r.pos===t.pos&&r.b.length===t.b.length);
+ const solo=n===1,win=!solo||rank[0].pos>=19;
+ const pod=solo?'':`<div class="podium">${[rank[1],rank[0],rank[2]].filter(Boolean).map(t=>{const m=Math.min(med(t),2);return `<div class="step" style="--c:${t.color};height:${[150,110,80][m]}px"><div class="medal">${['🥇','🥈','🥉'][m]}</div><strong>${esc(t.name)}</strong><span>case ${t.pos} · 🏅 ${t.b.length}</span></div>`}).join('')}</div>`;
+ top.innerHTML=`${win?TROPHY:'<div style="font-size:80px">🎖️</div>'}<div class="eyebrow" style="margin-top:12px">${solo?(win?'Mission accomplie · Interdépendance atteinte':'Objectif case 19 pas encore atteint'):'🏆 Site Horizon de l’année'}</div><h1 class="winner">${w.map(t=>`<span style="color:${t.color}">${esc(t.name)}</span>`).join(' & ')}</h1><p style="font-size:20px">${w.length>1?'Ex æquo · ':''}Case ${rank[0].pos} · ${stages[Math.floor((rank[0].pos-1)/6)]} · 🏅 ${rank[0].b.length}/7 macarons</p>${pod}`}
 /* --- Accueil et noms --- */
 const _setN=setN;setN=function(k){_setN(k);paintStart()};
 const _home=home;home=function(){if(live)endLive();_home()};

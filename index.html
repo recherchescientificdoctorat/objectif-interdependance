@@ -105,6 +105,7 @@ header{padding:12px 4%}
 .standing{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #305069}
 .net{position:fixed;bottom:0;left:0;right:0;background:#8c3a2b;color:#fff;text-align:center;padding:8px;font-size:13px;font-weight:700;z-index:50}
 .timer{font-size:22px}
+.trophy{width:160px;display:block;margin:0 auto;animation:pop .9s cubic-bezier(.2,1.6,.4,1) both,glow 2.6s ease-in-out .9s infinite}@keyframes pop{from{transform:scale(.2) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}@keyframes glow{0%,100%{filter:drop-shadow(0 0 14px #fbbf2455)}50%{filter:drop-shadow(0 0 34px #fbbf24bb);transform:translateY(-5px)}}.winner{font-size:clamp(32px,6vw,62px);margin:6px 0 8px;line-height:1.1}.podium{display:flex;justify-content:center;align-items:flex-end;gap:12px;margin:22px auto 4px;max-width:620px}.step{flex:1;background:linear-gradient(180deg,var(--c),#0c2134);border-radius:14px 14px 4px 4px;padding:10px 8px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;color:#fff;min-width:0}.step .medal{font-size:30px}.step strong{overflow-wrap:anywhere;font-size:15px}.step span{font-size:12px;opacity:.85}
 </style>
 </head>
 <body>
@@ -173,6 +174,10 @@ const DB='https://objectif-interdep-2fd6-default-rtdb.europe-west1.firebasedatab
 const SV={'.sv':'timestamp'},L4='ABCD';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sign=a=>a>0?'+'+a:String(a);
+/* Situation telle que l'animateur l'a mélangée pour cette partie (ordre des situations et des réponses A, B, C) */
+function QI(q){const o=pub&&pub.d.so,a=pub&&pub.d.sa;if(!o||!a)return Q[q];const b=Q[o[q]],p=a[q];return [b[0],b[1],p.map(j=>b[2][j]),b[3],p.map(j=>b[4][j]),b[5],b[6],b[7]]}
+const TROPHY=`<svg class="trophy" viewBox="0 0 120 124" role="img" aria-label="Trophée"><defs><linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#fbbf24"/><stop offset="1" stop-color="#b47b12"/></linearGradient></defs><path d="M31 18H15c0 19 8 29 21 31M89 18h16c0 19-8 29-21 31" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/><path d="M30 8h60v28c0 21-13 37-30 37S30 57 30 36z" fill="url(#gold)"/><rect x="53" y="71" width="14" height="19" fill="url(#gold)"/><rect x="36" y="90" width="48" height="10" rx="3" fill="url(#gold)"/><rect x="28" y="100" width="64" height="18" rx="4" fill="#7a4f0c"/><path d="M60 22l4.6 9.3 10.2 1.5-7.4 7.2 1.8 10.2-9.2-4.8-9.2 4.8 1.8-10.2-7.4-7.2 10.2-1.5z" fill="#fff8dc"/></svg>`;
+function confetti(){for(let i=0;i<48;i++){let d=document.createElement('i');d.className='confetti';d.style.left=Math.random()*100+'%';d.style.background=[...colors,'#fbbf24'][i%5];d.style.animationDelay=Math.random()*.6+'s';document.body.append(d);setTimeout(()=>d.remove(),3200)}}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function rid(){const c='abcdefghijklmnopqrstuvwxyz0123456789',a=crypto.getRandomValues(new Uint8Array(12));let s='';for(const x of a)s+=c[x%36];return s}
 const dev=localStorage.hz_dev||(localStorage.hz_dev=rid());
@@ -289,12 +294,12 @@ function skipCard(){const left=sortS.o.filter(i=>!sortS.v[i]);if(left.length<2)r
 function sortResS(){const t=myT();if(!t)return waitS('🃏','Résultats du tri','Regardez l’écran.');
  show(`<div class="eyebrow">Résultats · Manche 1</div><div class="card center"><h2>${esc(t.n)}</h2><div class="big gold">${t.c} / 21</div><p>Départ case <b>${t.p}</b> · ${stages[Math.floor((t.p-1)/6)]}</p></div>${standings()}<p class="muted center">Le corrigé est affiché à l’écran.</p>`)}
 /* Manche 2 : situations et ardoises */
-function questionS(){const qq=pub.q,it=Q[qq];if(!draft[qq]){draft[qq]={p:0,a:-1,f:'',sent:false};
+function questionS(){const qq=pub.q,it=QI(qq);if(!draft[qq]){draft[qq]={p:0,a:-1,f:'',sent:false};
   api(`hz/${S.code}/in/ans/${qq}/${S.L}`).then(x=>{if(x&&!draft[qq].touched){Object.assign(draft[qq],{p:x.p,a:x.a,f:x.f||'',sent:true});paintSlate()}}).catch(()=>{})}
  show(`<div class="between"><div class="eyebrow">Trimestre ${Math.floor(qq/2)+1} / 4 · Situation ${qq+1} sur 8</div>${clockEl}</div>
 <div class="question" style="padding:18px"><div class="icon">${it[7]}</div><h2 style="font-size:21px">${it[0]}</h2><p style="font-size:16px">${it[1]}</p></div>
 <div id="tok"></div><div id="slate"></div>`);paintSlate();paintTok();paintClock()}
-function paintSlate(){const el=$('slate');if(!el)return;const qq=pub.q,it=Q[qq],d=draft[qq];
+function paintSlate(){const el=$('slate');if(!el)return;const qq=pub.q,it=QI(qq),d=draft[qq];
  if(d.sent){el.innerHTML=`<div class="correct center"><div class="eyebrow">Ardoise levée ✓</div><div class="big">P${d.p} · ${'ABC'[d.a]||'★'}</div><p>${icons[d.p-1]} ${P[d.p-1]}</p>${d.a===3?`<p>${esc(d.f)}</p>`:`<p class="muted">${it[2][d.a]}</p>`}
 <p class="muted">Vous pouvez la modifier tant que l’animateur n’a pas levé les ardoises.</p><button class="outline" onclick="draft[pub.q].sent=false;draft[pub.q].touched=true;paintSlate()">Modifier notre ardoise</button></div>`;return}
  el.innerHTML=`<h3>1. Quelle décision prenez-vous ?</h3>
@@ -322,12 +327,12 @@ function paintTok(){const el=$('tok');if(!el)return;const t=myT(),all=T(),l=(pub
 async function useTok(j){try{await api(`hz/${S.code}/in/tok/${pub.q}/${S.L}`,'PUT',L4[j]);$('tok').innerHTML=`<div class="correct">🤝 Demande envoyée : l’animateur lance la consultation avec ${esc(tname(j))}.</div>`}
  catch(e){const m=$('tokErr');if(m)m.textContent='Impossible : jeton déjà demandé ou ardoises déjà levées.'}}
 function lockS(){const d=draft[pub.q];waitS('✋','Les ardoises sont levées',d&&d.sent?`Votre ardoise : P${d.p} · ${'ABC'[d.a]||'★'}. Regardez l’écran.`:'Regardez l’écran de l’animateur.')}
-function revealS(){const it=Q[pub.q],a=pub.d.a||[],s=pub.d.s||[];
+function revealS(){const it=QI(pub.q),a=pub.d.a||[],s=pub.d.s||[];
  show(`<div class="eyebrow">Situation ${pub.q+1} · Les ardoises se lèvent</div><h2>${it[0]}</h2>
 ${s.includes(me())?'<div class="warn">🎤 <b>Votre porte-parole est appelé !</b><br>Défendez votre choix en 30 secondes, en vous appuyant sur une notion du cours.</div>':''}
 <div class="grid">${T().map((t,i)=>`<div class="team" style="--c:${colors[i]}"><strong>${esc(t.n)}</strong><div class="big" style="color:${colors[i]}">${a[i]?'P'+a[i].p+' · '+('ABC'[a[i].a]||'★'):'—'}</div>${a[i]&&a[i].a===3?`<p class="muted">${esc(a[i].f)}</p>`:''}${s.includes(i)?'<div class="muted">🎤 porte-parole</div>':''}</div>`).join('')}</div>
 <p class="muted center">L’animateur va afficher le corrigé.</p>`)}
-function scoreS(){const it=Q[pub.q],best=it[4].indexOf(2),r=(pub.d.r||[])[me()],t=myT();
+function scoreS(){const it=QI(pub.q),best=it[4].indexOf(2),r=(pub.d.r||[])[me()],t=myT();
  show(`<div class="eyebrow">Corrigé · Situation ${pub.q+1}</div><h2>${it[0]}</h2>
 <div class="correct"><div class="icon">${icons[it[3]-1]}</div><h3 class="teal">P${it[3]} · ${P[it[3]-1]}</h3><strong>Meilleure réponse · ${'ABC'[best]}</strong><p>${it[2][best]}</p></div>
 <div class="card"><h3>💡 Message clé</h3><p>${it[5]}</p></div>
@@ -340,8 +345,11 @@ ${r&&t?`<div class="card center"><div class="big ${r.ok?'teal':'gold'}">${sign(r
 ${k<3?'<div class="correct">🔄 Changez les rôles dans votre équipe avant le prochain trimestre.</div>':''}${standings()}`)}
 function resultsS(){const t=T();if(!t.length)return waitS('🏆','Palmarès','Regardez l’écran.');
  const r=t.map((x,i)=>({...x,i})).sort((a,b)=>b.p-a.p||b.b.length-a.b.length),w=r.filter(x=>x.p===r[0].p&&x.b.length===r[0].b.length),mine=r.findIndex(x=>x.p===t[me()].p&&x.b.length===t[me()].b.length);
- show(`<div class="card center" style="background:linear-gradient(145deg,#15493e,#153149)"><div style="font-size:64px">🏆</div><div class="eyebrow">Site Horizon de l’année</div><h2 class="gold">${w.map(x=>esc(x.n)).join(' & ')}</h2></div>
-<div class="card center"><h3>Votre équipe</h3><div class="big">${['🥇','🥈','🥉','🏅'][mine]||'🏅'} ${mine+1}<sup>${mine?'e':'re'}</sup></div><p>Case ${t[me()].p}/24 · ${t[me()].b.length} macarons</p></div>${standings()}`)}
+ const solo=t.length===1,iWin=solo?t[0].p>=19:w.some(x=>x.i===me());
+ show(`<div class="card center" style="background:linear-gradient(145deg,#15493e,#153149)">${iWin?TROPHY:`<div style="font-size:64px">${['🥇','🥈','🥉','🏅'][mine]||'🏅'}</div>`}
+<h2 class="${iWin?'gold':''}" style="margin-top:12px;font-size:28px">${iWin?(solo?'Mission accomplie !':(w.length>1?'Vous êtes ex æquo en tête !':'Vous avez gagné !')):'Bravo à '+w.map(x=>esc(x.n)).join(' & ')+' !'}</h2>
+<p>${solo?(iWin?'Votre équipe atteint l’interdépendance.':'Objectif case 19 pas encore atteint.'):(iWin?'Votre équipe est le site Horizon de l’année. 🏆':`Votre équipe termine ${mine+1}<sup>e</sup>.`)}</p>
+<p class="muted">Case ${t[me()].p}/24 · ${t[me()].b.length} macarons</p></div>${standings()}`);if(iWin)confetti()}
 function engageS(){show(`<div class="eyebrow">Manche 3 / 3</div><h2>Mon engagement de leader</h2><p>Chaque membre de l’équipe peut remplir sa carte, l’un après l’autre. Elle s’affiche sur l’écran de l’animateur.</p>
 <div class="card"><label>Nom du participant</label><input id="person" maxlength="80" placeholder="Votre nom">
 <label>Principe le plus difficile à appliquer pour vous</label><select id="principle"><option value="">Choisir le principe…</option>${P.map((p,i)=>`<option value="${i+1}">P${i+1} · ${p}</option>`).join('')}</select>

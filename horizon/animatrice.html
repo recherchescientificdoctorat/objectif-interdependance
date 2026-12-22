@@ -101,6 +101,7 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}
 <div class="brand"><div class="logo">⚙</div><div>HORIZON<div style="font-size:10px;letter-spacing:2px;color:#93b5cc;margin-top:3px">LEADERSHIP HSE</div></div></div>
 <div class="row">
 <button class="small green" id="liveTag" hidden onclick="showQr()" title="Afficher le QR code et le code de la partie"></button>
+<button class="small outline" onclick="pillars()">🏛 Les 7 piliers</button>
 <button class="small outline" onclick="rules()">ⓘ Règles</button>
 <button class="small outline" onclick="sound=!sound;this.textContent=sound?'🔊 Son':'🔇 Son'">🔇 Son</button>
 <button class="small outline" onclick="resetGame()">↻ Accueil</button>
@@ -163,7 +164,7 @@ const E=[
 const colors=['#51bcff','#ff9375','#c4a0ff','#53dfb0'];
 const stages=['Réactif','Dépendant','Indépendant','Interdépendant'];
 const stageColors=['#fa8075','#f9b85b','#64b6f8','#41d6a0'];
-let teams=[],n=1,order=[],sorting=[],idx=0,active=0,q=0,answers=[],links=[],speakers=[],logs=[],commitments=[],sound=false,interval,seconds=0,paused=false,phase='home',sortTime=480;
+let teams=[],n=4,order=[],sorting=[],idx=0,active=0,q=0,answers=[],links=[],speakers=[],logs=[],commitments=[],sound=false,interval,seconds=0,paused=false,phase='home',sortTime=480;
 let customNames=['Équipe A','Équipe B','Équipe C','Équipe D'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -178,7 +179,7 @@ function rules(){modal(`<h2>📘 Guide de l’animateur</h2><p>Une année à la 
 <p>Un jeton par équipe permet une consultation de 30 secondes. Si les deux équipes trouvent la meilleure réponse, chacune avance d’une case supplémentaire.</p>
 <h3>3 · La victoire</h3><p>Le site le plus avancé gagne. En cas d’égalité, le nombre de macarons départage les équipes. Victoire collective si chaque équipe atteint la case 13 et si les sept macarons sont réunis dans la salle.</p>
 <h3>4 · Les rôles</h3><p>Porte-parole, gardien du temps, scribe et avocat de la sécurité. Changez de rôle chaque trimestre.</p>
-<p class="muted">En atelier, les équipes réfléchissent simultanément sur leurs ardoises. L’animateur centralise les réponses sur cet écran. Les minuteurs sont indicatifs. Les scores restent dans la partie ouverte.</p>`)}
+<p class="muted">En atelier, les équipes réfléchissent simultanément sur leurs ardoises. Chaque équipe répond sur son téléphone ; l’animateur pilote la partie depuis cet écran. Les minuteurs sont indicatifs. Les scores restent dans la partie ouverte.</p>`)}
 function factory(){return `<svg viewBox="0 0 480 350" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1c5069"/><stop offset="1" stop-color="#15354b"/></linearGradient><linearGradient id="wall" x2="1" y2="1"><stop stop-color="#e3edf1"/><stop offset="1" stop-color="#81a6bc"/></linearGradient></defs>
 <circle cx="245" cy="175" r="154" fill="url(#sky)"/>
@@ -213,12 +214,12 @@ show(`<div class="hero"><div class="intro"><div class="eyebrow">Jeu sérieux •
 <p>Vous prenez les commandes de l’usine Horizon. Une année, huit décisions et un défi collectif.</p>
 <div class="row"><span class="pill">⏱ 90 min en atelier</span><span class="pill">🏅 7 principes</span><span class="pill">🎲 24 cases</span></div></div>${factory()}</div>
 <div class="between"><h2>Choisissez votre aventure</h2><button class="outline small" onclick="rules()">Comment jouer ?</button></div>
-<div class="grid" id="modes">${[1,2,3,4].map(i=>`<button class="mode ${n===i?'active':''}" onclick="setN(${i})"><strong>${i===1?'👤 Solo':'👥 '+i+' équipes'}</strong><span class="muted">${i===1?'Découvrir et s’entraîner':i===4?'Atelier original · 12 à 24 joueurs':'Animation sur écran partagé'}</span></button>`).join('')}</div>
+<div class="grid" id="modes">${[2,3,4].map(i=>`<button class="mode ${n===i?'active':''}" onclick="setN(${i})"><strong>${i===1?'👤 Solo':'👥 '+i+' équipes'}</strong><span class="muted">${i===1?'Découvrir et s’entraîner':i===4?'Atelier original · 12 à 24 joueurs':'Animation sur écran partagé'}</span></button>`).join('')}</div>
 <div class="card"><div id="names"></div><div class="between" style="margin-top:18px"><div class="muted">Mission : atteindre la case 19<br>et développer la vigilance partagée.</div><div class="row" id="startBtns"></div></div></div>
 <div class="card" id="resume"><h3>Reprendre une partie en direct</h3><p class="muted">Après un rechargement de la page ou sur un autre ordinateur.</p><div class="row"><input id="resumeCode" inputmode="numeric" maxlength="7" placeholder="Code à 6 chiffres" style="width:220px"><button onclick="resumeLive()">Reprendre</button></div><p class="muted" id="resumeMsg" style="margin-top:8px"></p></div>
 <div class="grid">${[['🃏','01 · Les 7 piliers','Classez les comportements.'],['🏭','02 · Une année à Horizon','Décidez face aux dilemmes.'],['✍️','03 · Mon engagement','Transformez vos acquis en actions.']].map(x=>`<div class="tile"><span class="icon">${x[0]}</span><h3 style="margin-top:12px">${x[1]}</h3><div class="muted">${x[2]}</div></div>`).join('')}</div>`);
 setN(n)}
-function setN(k){n=k;document.querySelectorAll('.mode').forEach((b,i)=>b.classList.toggle('active',i===n-1));$('names').innerHTML=`<div class="grid">${Array.from({length:n},(_,i)=>`<div><label style="color:${colors[i]}">● ${n===1?'Votre équipe':'Équipe '+String.fromCharCode(65+i)}</label><input maxlength="30" value="${esc(customNames[i])}" oninput="customNames[${i}]=this.value"></div>`).join('')}</div>`}
+function setN(k){n=k;document.querySelectorAll('.mode').forEach((b,i)=>b.classList.toggle('active',i===n-2));$('names').innerHTML=`<div class="grid">${Array.from({length:n},(_,i)=>`<div><label style="color:${colors[i]}">● ${n===1?'Votre équipe':'Équipe '+String.fromCharCode(65+i)}</label><input maxlength="30" value="${esc(customNames[i])}" oninput="customNames[${i}]=this.value"></div>`).join('')}</div>`}
 function start(){teams=Array.from({length:n},(_,i)=>({name:customNames[i].trim()||'Équipe '+String.fromCharCode(65+i),pos:1,b:[],token:true,color:colors[i],sort:[],correct:0}));order=shuffle(B.map((_,i)=>i));active=0;idx=0;phase='sort';sortIntro()}
 function sortIntro(){show(`<div class="eyebrow">Manche 1 / 3</div><h1>Les 7 piliers</h1><p>Identifiez le principe associé à chaque comportement.</p>
 <div class="card"><div class="grid">${P.map((p,i)=>`<div class="tile"><div class="icon">${icons[i]}</div><div class="gold" style="margin:8px 0;font-weight:800">P${i+1}</div>${p}</div>`).join('')}</div>
@@ -227,9 +228,9 @@ ${n>1?`<p>En atelier, chaque équipe peut effectuer le tri simultanément sur pa
 <div class="row"><button class="primary" onclick="beginSort()">🃏 Distribuer les cartes</button>${n>1?'<button class="outline" onclick="manualSort()">Saisir les scores des ardoises</button>':''}</div></div>`)}
 function manualSort(){show(`<h2>Correction collective du tri</h2>${keyB()}<div class="card"><p>Après correction, saisissez le nombre de bonnes réponses de chaque équipe.</p>${teams.map((t,i)=>`<label>${esc(t.name)} / 21</label><input type="number" id="s${i}" min="0" max="21" step="1" required>`).join('')}<div class="row" style="margin-top:18px"><button class="primary" onclick="saveManual()">Placer les pions →</button><button onclick="sortIntro()">Retour</button></div></div>`)}
 function saveManual(){if(teams.some((_,i)=>!$('s'+i).checkValidity())){modal('Indiquez pour chaque équipe un nombre entier entre 0 et 21.');return}teams.forEach((t,i)=>t.correct=+$('s'+i).value);sortResults()}
-function clockUI(){return `<div class="row"><span class="timer" id="clock">00:00</span><button class="small outline" id="pause" onclick="pauseClock()">Ⅱ</button></div>`}
-function paintClock(){if(!$('clock'))return;$('clock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');$('clock').style.color=seconds<=10?'#fb8978':'#fbbf24';if($('pause'))$('pause').textContent=paused?'▶':'Ⅱ'}
-function timer(s){clearInterval(interval);clockOn=true;seconds=s;paused=false;paintClock();pushClock();interval=setInterval(()=>{if(!paused&&seconds>0){seconds--;paintClock();if(seconds===0){tone(330);if($('clock'))$('clock').textContent='Temps écoulé'}}},1000)}
+function clockUI(){return `<div class="row"><span class="timer" id="clock">00:00</span><button class="small green" id="pause" onclick="pauseClock()">▶ Lancer le chrono</button></div>`}
+function paintClock(){if(!$('clock'))return;$('clock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');$('clock').style.color=seconds<=10?'#fb8978':'#fbbf24';if($('pause'))$('pause').textContent=paused?(seconds===clockFull?'▶ Lancer le chrono':'▶ Reprendre'):'Ⅱ Pause'}
+function timer(s){clearInterval(interval);clockOn=true;seconds=clockFull=s;paused=true;paintClock();pushClock();interval=setInterval(()=>{if(!paused&&seconds>0){seconds--;paintClock();if(seconds===0){tone(330);if($('clock'))$('clock').textContent='Temps écoulé'}}},1000)}
 function pauseClock(){paused=!paused;paintClock();pushClock()}
 function beginSort(){idx=0;teams[active].sort=[];renderSort();timer(480)}
 function renderSort(){let t=teams[active],a=t.sort;
@@ -261,7 +262,7 @@ function newQuestion(){phase='year';active=0;answers=[];links=[];speakers=[];pen
 <div class="progress"><div style="width:${(q+1)/8*100}%"></div></div>
 <div class="question"><div class="icon">${Q[q][7]}</div><h2>${Q[q][0]}</h2><p>${Q[q][1]}</p></div>
 ${Q[q][2].map((a,i)=>`<div class="choice"><span class="letter">${'ABC'[i]}</span><span>${a}</span></div>`).join('')}
-<div class="card"><h3>Quelle décision prenez-vous ?</h3><p class="muted">${live?'Chaque équipe choisit un principe et une réponse sur son téléphone, puis lève son ardoise.':n>1?'Chaque équipe inscrit un principe et une lettre sur son ardoise. Levez les ardoises ensemble avant la saisie.':'Identifiez le principe et choisissez votre réponse.'}</p>
+<div class="card"><h3>Les ardoises des équipes</h3><p class="muted">${live?'Chaque équipe choisit un principe et une réponse sur son téléphone, puis lève son ardoise.':n>1?'Chaque équipe inscrit un principe et une lettre sur son ardoise. Levez les ardoises ensemble avant la saisie.':'Identifiez le principe et choisissez votre réponse.'}</p>
 ${n>1?`<div id="vigilance"></div>`:''}
 <div id="entry"></div></div>
 <details><summary>Voir le plateau et les macarons</summary>${board()}</details>`);if(live)paintSlates();else renderEntry();if(n>1)renderVigilance();timer(120)}
@@ -277,7 +278,7 @@ function renderEntry(){selected=-1;active=pend[0];$('entry').innerHTML=`<div cla
 function choose(i){selected=i;for(let j=0;j<4;j++)$('choice'+j).classList.toggle('selected',i===j);$('custom').innerHTML=i===3?'<label>Votre proposition</label><textarea id="free" placeholder="Décrivez votre décision de leader…"></textarea>':''}
 function submitAnswer(){let p=+$('p').value;if(!p||selected===-1||(selected===3&&!$('free').value.trim())){$('error').textContent='Complétez le principe et la réponse.';return}
 answers[active]={p,a:selected,free:selected===3?$('free').value:'',bonus:0};pend.shift();tone(520);if(pend.length){renderEntry();return}finishEntry()}
-function reveal(){show(`<div class="eyebrow">Situation ${q+1} · Les ardoises se lèvent</div><h2>${Q[q][0]}</h2><div class="grid">${teams.map((t,i)=>`<div class="team" style="--c:${t.color}"><strong>${esc(t.name)}</strong><div class="big" style="color:${t.color}">P${answers[i].p} · ${'ABC'[answers[i].a]||'★'}</div>${answers[i].a===3?`<p>${esc(answers[i].free)}</p><label>Évaluation de l’animateur</label><select id="manual${i}"><option value="">Évaluer la réponse</option><option value="2">+2 · Très pertinente</option><option value="0">0 · Incomplète</option><option value="-1">−1 · Contre-productive</option></select>`:''}</div>`).join('')}</div>
+function reveal(){show(`<div class="eyebrow">Situation ${q+1} · Les ardoises se lèvent</div><h2>${Q[q][0]}</h2><div class="grid">${teams.map((t,i)=>`<div class="team" style="--c:${t.color}"><strong>${esc(t.name)}</strong><div class="big" style="color:${t.color}">${answers[i].a<0?'— Pas d’ardoise':'P'+answers[i].p+' · '+('ABC'[answers[i].a]||'★')}</div>${answers[i].a===3?`<p>${esc(answers[i].free)}</p><label>Évaluation de l’animateur</label><select id="manual${i}"><option value="">Évaluer la réponse</option><option value="2">+2 · Très pertinente</option><option value="0">0 · Incomplète</option><option value="-1">−1 · Contre-productive</option></select>`:''}</div>`).join('')}</div>
 <div class="card"><div class="between"><h3>🎤 Justification ${n>1?'des porte-parole':''}</h3>${clockUI()}</div><p>Défendez votre choix en mobilisant une notion du cours. Prévoyez 30 secondes par porte-parole.</p>
 ${speakers.map(i=>`<label class="tile" style="display:flex;gap:12px;align-items:center"><input style="width:20px;height:20px" type="checkbox" id="bonus${i}"><span>${esc(teams[i].name)} · Justification convaincante <strong class="gold">+1</strong></span></label>`).join('')}
 <div class="muted">${n===1?'En solo, évaluez honnêtement votre propre justification.':'L’animateur attribue le bonus après écoute.'}</div></div>
@@ -287,7 +288,7 @@ function sign(a){return a>0?'+'+a:String(a)}
 function score(){
 if(answers.some((a,i)=>a.a===3&&$('manual'+i).value==='')){modal('Évaluez les réponses hors carte avant de poursuivre.');return}
 stopClock();let item=Q[q];
-answers.forEach((a,i)=>{a.val=a.a===3?+ $('manual'+i).value:item[4][a.a];a.bonus=$('bonus'+i)?.checked?1:0;a.coop=0;a.pr=a.p===item[3]?1:0});
+answers.forEach((a,i)=>{a.val=a.a<0?0:a.a===3?+ $('manual'+i).value:item[4][a.a];a.bonus=$('bonus'+i)?.checked?1:0;a.coop=0;a.pr=a.p===item[3]?1:0});
 links.forEach(([i,j])=>{if(answers[i].val===2&&answers[j].val===2){answers[i].coop++;answers[j].coop++}});
 let before=lastBefore=teams.map(t=>t.pos);
 teams.forEach((t,i)=>{let a=answers[i];if(a.pr&&!t.b.includes(a.p))t.b.push(a.p);move(t,a.val+a.pr+a.bonus+a.coop)});
@@ -334,12 +335,12 @@ function printCards(){let old=app.innerHTML;app.innerHTML=cards();window.print()
 function debrief(){phase='debrief';show(`<div class="eyebrow">Conclusion · 10 minutes</div><h1>Retour au terrain</h1><div class="grid">${[['💬','Le vécu','Qu’avez-vous ressenti quand votre pion a reculé ? Quelle décision a le plus divisé votre équipe ?'],['💡','La compréhension','Quel principe a été le plus difficile à reconnaître ? Pourquoi certaines décisions ont-elles fait reculer votre équipe ?'],['🥾','Le transfert','Quelle situation ressemble le plus à votre quotidien ? Que ferez-vous différemment dès lundi ?']].map(a=>`<div class="tile"><div class="big">${a[0]}</div><h3 class="gold">${a[1]}</h3><p>${a[2]}</p></div>`).join('')}</div>
 <div class="correct"><h2>« NOUS sommes responsables »</h2><p>Sur le terrain, les sept principes se combinent. C’est la constance du leader qui fait la culture sécurité.</p></div>
 ${board()}${history()}${commitments.length?`<h2>Les engagements</h2>${cards()}`:''}
-<div class="row"><button class="primary" onclick="window.print()">Imprimer le bilan</button><button onclick="engage()">Ajouter un engagement</button><button onclick="resetGame()">Nouvelle partie</button></div><p class="muted" style="margin-top:15px">Pensez à imprimer ou enregistrer le bilan en PDF avant de fermer la partie.</p>`)}
+<div class="row"><button class="primary" onclick="window.print()">Imprimer le bilan</button><button onclick="resetGame()">Nouvelle partie</button></div><p class="muted" style="margin-top:15px">Pensez à imprimer ou enregistrer le bilan en PDF avant de fermer la partie.</p>`)}
 /* ===== Partie en direct : écran de l'animateur <-> téléphones des équipes (Firebase Realtime Database, API REST) ===== */
 const DB='https://objectif-interdep-2fd6-default-rtdb.europe-west1.firebasedatabase.app';
 const SV={'.sv':'timestamp'};
 const TEAM_URL=new URL('./',location.href).href;
-let live=null,inD={},es=null,ph='',pubExtra={},off=0,clockOn=false,pend=[],lastBefore=[],evRes=[],importedEng=new Set();
+let clockFull=0,live=null,inD={},es=null,ph='',pubExtra={},off=0,clockOn=false,pend=[],lastBefore=[],evRes=[],importedEng=new Set();
 async function api(path,method='GET',body){const r=await fetch(DB+'/'+path+'.json',{method,body:body===undefined?undefined:JSON.stringify(body)});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.error)||('HTTP '+r.status));return j}
 let chain=Promise.resolve();
 function enqueue(fn){chain=chain.then(fn).then(()=>netOk(),e=>{console.warn(e);netErr()});return chain}
@@ -381,8 +382,8 @@ function showQr(){modal(`<h2>Rejoindre la partie</h2><div class="center"><img cl
 
 /* --- Accueil : créer ou reprendre une partie en direct --- */
 function paintStart(){const el=$('startBtns');if(!el)return;
- el.innerHTML=n>1?`<button class="primary" onclick="createLive(this)">📱 Créer la partie en direct ▶</button><button class="outline" onclick="start()">Jouer sans téléphones</button>`:`<button class="primary" onclick="start()">Commencer la partie ▶</button>`;
- const r=$('resume');if(r)r.hidden=n<2}
+ el.innerHTML=`<button class="primary" onclick="createLive(this)">📱 Créer la partie ▶</button>`;
+ const nm=$('names');if(nm)nm.innerHTML=`<h3>${n} équipes · un téléphone par équipe</h3><p class="muted">Les équipes rejoignent la partie avec le QR code et saisissent leur nom sur leur téléphone. Toutes les réponses se donnent sur les téléphones : cet écran sert à animer.</p>`}
 async function createLive(btn){if(btn)btn.disabled=true;
  try{let code;for(let k=0;k<8;k++){code=String(Math.floor(100000+Math.random()*900000));if(await api(`hz/${code}/createdAt`)===null)break}
   await api(`hz/${code}/createdAt`,'PUT',SV);await api(`hz/${code}/n`,'PUT',n);
@@ -421,12 +422,12 @@ sortIntro=function(){if(!live)return _sortIntro();phase='sort';pushPub('intro1')
 <div class="card"><div class="grid">${P.map((p,i)=>`<div class="tile"><div class="icon">${icons[i]}</div><div class="gold" style="margin:8px 0;font-weight:800">P${i+1}</div>${p}</div>`).join('')}</div>
 <div class="warn">⏱ Vous disposez de 8 minutes pour classer les 21 cartes. Chaque principe doit recevoir exactement 3 comportements.</div>
 <p>📱 Chaque équipe trie les 21 cartes sur son téléphone, toutes en même temps. Vous suivez l’avancement sur cet écran.</p>
-<div class="row"><button class="primary" onclick="liveSort()">📱 Lancer le tri sur les téléphones</button><button class="outline" onclick="manualSort()">Saisir les scores des ardoises</button><button class="outline" onclick="beginSort()">Trier à tour de rôle sur cet écran</button></div></div>`)};
+<div class="row"><button class="primary" onclick="liveSort()">📱 Ouvrir le tri sur les téléphones</button></div></div>`)};
 function liveSort(resume){phase='sort';
  if(!resume){const code=live.code;enqueue(()=>api(`hz/${code}/in/sort`,'DELETE'));if(inD.sort)inD.sort={}}
  if(!resume||ph!=='sort')pushPub('sort');
  show(`<div class="between"><div><div class="eyebrow">Manche 1 · Tri sur les téléphones</div><h2>Les 7 piliers</h2></div>${clockUI()}</div>
-<p>Les équipes classent les 21 cartes sur leur téléphone. Elles peuvent corriger leur tri jusqu’à ce que vous révéliez les résultats.</p>
+<p>Les équipes classent les 21 cartes sur leur téléphone. Lancez le chrono quand tout le monde est prêt. Les équipes peuvent corriger leur tri jusqu’à ce que vous révéliez les résultats.</p>
 <div class="grid" id="sortProg"></div>
 <div class="row" style="margin-top:10px"><button class="primary" onclick="endLiveSort()">Révéler les résultats →</button><button class="outline small" onclick="sortIntro()">Retour</button></div>`);
  paintSortProgress();timer(480)}
@@ -448,18 +449,22 @@ const _newQuestion=newQuestion;
 newQuestion=function(){if(live){answers=[];links=[];pushPub('question',{l:[]})}_newQuestion()};
 function paintSlates(){const el=$('entry');if(!el||ph!=='question')return;const a=(inD.ans&&inD.ans[q])||{};const got=teams.filter((_,i)=>a['ABCD'[i]]).length;
  el.innerHTML=`<div class="grid">${teams.map((t,i)=>{const ok=!!a['ABCD'[i]];return `<div class="team" style="--c:${t.color}"><strong>${'ABCD'[i]} · ${esc(t.name)}</strong><div class="big" style="color:${ok?'#48dfb6':'#6d8aa0'}">${ok?'✋ Levée':'…'}</div><div class="muted">${ok?'Ardoise reçue':(online(i)?'En réflexion':'⚠ téléphone non connecté')}</div></div>`}).join('')}</div>
-<div class="between"><span class="muted">${got} / ${n} ardoises reçues${got<n?' · les ardoises manquantes se saisissent ensuite à la main':''}</span><button class="primary" onclick="liveReveal()">✋ Lever les ardoises →</button></div>`}
-function liveReveal(){pushPub('lock',{l:links});const code=live.code,qq=q;
- enqueue(async()=>{const a=(await api(`hz/${code}/in/ans/${qq}`))||{};pend=[];
-  teams.forEach((t,i)=>{const x=a['ABCD'[i]];if(x)answers[i]={p:x.p,a:x.a,free:x.f||'',bonus:0};else pend.push(i)});
-  if(pend.length)renderEntry();else finishEntry()})}
-function finishEntry(){stopClock();speakers=shuffle(teams.map((_,i)=>i)).slice(0,2);reveal()}
+<div class="between"><span class="muted">${got} / ${n} ardoises reçues</span><button class="primary" onclick="liveReveal()">✋ Lever les ardoises →</button></div>`}
+function liveReveal(){const a=(inD.ans&&inD.ans[q])||{},miss=teams.filter((_,i)=>!a['ABCD'[i]]);
+ if(miss.length){modal(`<h2>Lever les ardoises ?</h2><p>Pas encore d’ardoise pour : ${miss.map(t=>esc(t.name)).join(', ')}.</p><p class="muted">Une équipe sans ardoise ne marque aucun point sur cette situation.</p><button class="primary" onclick="$('modal').close();doLiveReveal()">Lever les ardoises maintenant</button>`);return}
+ doLiveReveal()}
+function doLiveReveal(){pushPub('lock',{l:links});const code=live.code,qq=q;
+ enqueue(async()=>{const a=(await api(`hz/${code}/in/ans/${qq}`))||{};
+  teams.forEach((t,i)=>{const x=a['ABCD'[i]];answers[i]=x?{p:x.p,a:x.a,free:x.f||'',bonus:0}:{p:0,a:-1,free:'',bonus:0}});
+  finishEntry()})}
+function finishEntry(){stopClock();const ok=teams.map((_,i)=>i).filter(i=>answers[i].a>=0);speakers=shuffle(ok.length?ok:teams.map((_,i)=>i)).slice(0,2);reveal()}
+renderVigilance=function(){const el=$('vigilance');if(!el)return;el.innerHTML=links.length?links.map(l=>`<p class="teal">🤝 ${esc(teams[l[0]].name)} consulte ${esc(teams[l[1]].name)}</p>`).join(''):'<p class="muted">🤝 Une équipe peut demander une consultation de 30 secondes avec son jeton, depuis son téléphone.</p>'};
 function checkTokens(){const tk=(inD.tok&&inD.tok[q])||{};
  teams.forEach((t,i)=>{const j='ABCD'.indexOf(tk['ABCD'[i]]);if(j>=0&&j<n&&j!==i&&t.token&&!links.some(l=>l[0]===i))useToken(i,j)})}
 const _useToken=useToken;
 useToken=function(i,j){const had=teams[i].token;_useToken(i,j);if(live&&had&&ph==='question')pushPub('question',{l:links})};
 const _reveal=reveal;
-reveal=function(){_reveal();if(live)pushPub('reveal',{a:answers.map(a=>a?{p:a.p,a:a.a,f:a.free||''}:null),s:speakers})};
+reveal=function(){_reveal();if(live)pushPub('reveal',{a:answers.map(a=>a&&a.a>=0?{p:a.p,a:a.a,f:a.free||''}:null),s:speakers})};
 const _eventIntro=eventIntro;
 eventIntro=function(){_eventIntro();if(live)pushPub('event',{k:Math.floor(q/2)})};
 const _finalResults=finalResults;
@@ -467,15 +472,22 @@ finalResults=function(){_finalResults();if(live)pushPub('results')};
 
 /* --- Manche 3 : cartes engagement envoyées depuis les téléphones --- */
 const _engage=engage;
-engage=function(){_engage();if(!live)return;if(ph!=='engage')pushPub('engage');
- const c=app.querySelector('.card');if(c)c.insertAdjacentHTML('beforebegin','<div class="correct">📱 Chaque participant peut aussi remplir sa carte sur le téléphone de son équipe : elle s’ajoute ici automatiquement.</div>')};
+engage=function(){phase='engage';if(ph!=='engage')pushPub('engage');
+ show(`<div class="between"><div><div class="eyebrow">Manche 3 / 3 · 10 minutes</div><h2>Mon engagement de leader</h2></div>${clockUI()}</div>
+<p>Chaque participant choisit le principe qu’il trouve le plus difficile à appliquer au quotidien, puis remplit sa carte engagement sur le téléphone de son équipe.</p>
+<div class="card"><div class="row"><span class="pill">3 min · Choisir</span><span class="pill">5 min · Écrire</span><span class="pill">2 min · Partager</span></div>
+<div class="grid">${[['1','Le principe','Celui que je trouve le plus difficile à appliquer.'],['2','Je m’engage à…','Une action concrète, datée.'],['3','Ma preuve','Ce qui montrera que je l’ai fait.']].map(x=>`<div class="tile"><b class="gold">${x[0]}</b> · <strong>${x[1]}</strong><div class="muted">${x[2]}</div></div>`).join('')}</div>
+<div class="between"><h3 id="engCount" class="teal"></h3><button class="primary" onclick="debrief()">Passer au débriefing →</button></div></div>
+<div id="saved"></div>`);paintEngCount();renderCommits();timer(600)};
+function paintEngCount(){const el=$('engCount');if(el)el.textContent=commitments.length?`📱 ${commitments.length} carte(s) reçue(s)`:'📱 En attente des cartes des équipes…'}
 function importEng(){const e=inD.eng||{};let added=0;
  for(const id in e){if(importedEng.has(id))continue;const x=e[id];if(!x||!x.n)continue;importedEng.add(id);const ti='ABCD'.indexOf(x.t);
   commitments.push({name:x.n,team:teams[ti]?teams[ti].name:'Équipe '+x.t,p:x.p,action:x.a,date:x.dt,proof:x.pr});added++}
- if(added){tone(800);saveSt();if(phase==='engage'&&$('saved'))renderCommits()}}
+ if(added){tone(800);saveSt();if(phase==='engage'&&$('saved')){renderCommits();paintEngCount()}}}
 const _debrief=debrief;
 debrief=function(){_debrief();if(live)pushPub('debrief')};
 
+function pillars(){modal(`<h2>🏛 Les 7 piliers du leadership sécurité</h2><div style="display:grid;gap:8px">${P.map((p,i)=>`<div class="tile"><b class="gold">P${i+1}</b> ${icons[i]} ${p}</div>`).join('')}</div>`)}
 /* --- Accueil et noms --- */
 const _setN=setN;setN=function(k){_setN(k);paintStart()};
 const _home=home;home=function(){if(live)endLive();_home()};

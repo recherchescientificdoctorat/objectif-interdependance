@@ -184,18 +184,19 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ---------- Rejoindre ---------- */
 function stopLive(){if(es)es.close();es=null;clearInterval(hb);raw=undefined;pub=null;key='';hadPub=false}
-function joinScreen(msg){stopLive();paintWho();const c=new URLSearchParams(location.search).get('c')||(S&&S.code)||'';pickedL=null;
+function joinScreen(msg){stopLive();paintWho();const c=new URLSearchParams(location.search).get('c')||'';pickedL=null;
  show(`<div class="eyebrow">Objectif Interdépendance</div><h1 style="font-size:36px">Rejoindre la partie</h1>
+<div id="resumeBox"></div>
 <div class="card">
 <label>1. Code de la partie (affiché sur l’écran)</label>
 <input id="code" inputmode="numeric" autocomplete="off" maxlength="7" value="${esc(c)}" placeholder="6 chiffres" style="font-size:28px;letter-spacing:6px;text-align:center">
 <label>2. La lettre de votre équipe</label>
 <div class="tbtns">${[0,1,2,3].map(i=>`<button class="tbtn" id="L${i}" style="--c:${colors[i]}" onclick="pickL(${i})">${L4[i]}</button>`).join('')}</div>
 <label>3. Nom de l’équipe (facultatif)</label>
-<input id="tname" maxlength="30" placeholder="Équipe A" value="${esc(S&&S.name&&!/^Équipe [A-D]$/.test(S.name)?S.name:'')}">
+<input id="tname" maxlength="30" placeholder="Équipe A">
 <p class="err" id="err">${msg?esc(msg):''}</p>
 <button class="primary wide" id="joinBtn" onclick="join()">Rejoindre la partie ▶</button></div>`);
- if(S&&S.L)pickL(L4.indexOf(S.L))}
+ showResume()}
 function pickL(i){pickedL=L4[i];for(let j=0;j<4;j++)$('L'+j).classList.toggle('selected',i===j);$('tname').placeholder='Équipe '+L4[i]}
 async function join(){const code=$('code').value.replace(/\D/g,''),err=$('err');
  if(code.length!==6){err.textContent='Le code comporte 6 chiffres.';return}
@@ -351,9 +352,12 @@ function debriefS(){show(`<div class="eyebrow">Conclusion</div><h2>Retour au ter
 <div class="correct"><h2>« NOUS sommes responsables »</h2><p>Sur le terrain, les sept principes se combinent. C’est la constance du leader qui fait la culture sécurité.</p></div>${standings()}`)}
 
 /* ---------- Démarrage ---------- */
-(async()=>{const c=new URLSearchParams(location.search).get('c');
- if(S&&S.code&&S.L&&(!c||c===S.code)){try{const nn=await api(`hz/${S.code}/n`);if(nn){await beat();requestWake();startLive();return}}catch(e){}}
- joinScreen()})();
+/* Le téléphone ne rejoint jamais seul une ancienne partie : il propose seulement d'y revenir si elle date de moins de 3 heures (page rechargée par erreur). */
+async function showResume(){if(!S||!S.code||!S.L)return;const old=S;
+ try{const ca=await api(`hz/${old.code}/createdAt`);if(!ca||Date.now()-ca>3*3600e3||!$('resumeBox')||S!==old)return;
+  $('resumeBox').innerHTML=`<div class="tile" style="margin-bottom:14px"><p style="margin:0 0 10px">Page rechargée par erreur ? Vous étiez dans la partie <b>${old.code.slice(0,3)} ${old.code.slice(3)}</b> · Équipe ${old.L}.</p><button class="small outline" onclick="resumeOld()">↩ Revenir à cette partie</button></div>`}catch(e){}}
+async function resumeOld(){try{await beat();requestWake();startLive()}catch(e){$('resumeBox').innerHTML='<p class="err">Connexion impossible. Réessayez.</p>'}}
+joinScreen();
 </script>
 </body>
 </html>

@@ -203,7 +203,7 @@ async function join(){const code=$('code').value.replace(/\D/g,''),err=$('err');
  $('joinBtn').disabled=true;err.textContent='Connexion…';
  try{const nn=await api(`hz/${code}/n`);
   if(!nn){err.textContent='Aucune partie avec ce code. Vérifiez le code affiché sur l’écran.';return}
-  if(L4.indexOf(pickedL)>=nn){err.textContent=`Cette partie se joue à ${nn} équipes : choisissez une lettre de A à ${L4[nn-1]}.`;return}
+  if(L4.indexOf(pickedL)>=nn){err.textContent=nn===1?'Cette partie se joue avec une seule équipe : choisissez la lettre A.':`Cette partie se joue à ${nn} équipes : choisissez une lettre de A à ${L4[nn-1]}.`;return}
   const t=await api(`hz/${code}/in/teams/${pickedL}`);
   if(t&&t.d!==dev&&Date.now()-t.at<90000){err.textContent=`L’équipe ${pickedL} est déjà connectée sur un autre téléphone. Choisissez une autre lettre.`;return}
   const name=$('tname').value.trim().slice(0,30)||('Équipe '+pickedL);
